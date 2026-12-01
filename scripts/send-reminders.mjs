@@ -139,6 +139,51 @@ async function run() {
     const { day: today, hour } = localParts(now, r.timezone);
     const sent = user.lastPush ?? {};
 
+    // School reminders (from Magister) go out even if today is already done.
+    if (!TEST) {
+      const school = await userRef
+        .collection('school')
+        .where('date', '>=', now - DAY)
+        .where('date', '<=', now + 4 * DAY)
+        .get();
+      const schoolSent = { ...(sent.school ?? {}) }; // copy, so we can tell if something changed
+      const items = school.docs.map((d) => d.data());
+      const dayIndex = (ms) => Math.round((Date.parse(localParts(ms, r.timezone).day) - Date.parse(today)) / DAY);
+      const tests = items.filter((i) => i.kind !== 'homework');
+
+      // 19:00, the evening before: tests tomorrow + what to bring.
+      if (hour >= 19 && hour < 22 && schoolSent.evening !== today) {
+        const testsTomorrow = tests.filter((t) => dayIndex(t.date) === 1);
+        const bring = items.filter((i) => i.sort === 'bring' && dayIndex(i.date) === 1);
+        const bringText = bring.length ? `Bring: ${bring.map((b) => b.short || b.text).join(', ')}.` : '';
+        let msg = null;
+        if (testsTomorrow.length)
+          msg = {
+            title: `${testsTomorrow.map((t) => t.subject).join(' + ')} ${testsTomorrow.length > 1 ? 'tests' : 'test'} tomorrow`,
+            body: `A quick review tonight beats cramming at breakfast. ${bringText}`.trim(),
+          };
+        else if (bring.length) msg = { title: 'Pack your bag for tomorrow', body: bringText };
+        if (msg) {
+          await send(devices, msg, 'prime-evening');
+          schoolSent.evening = today;
+        }
+      }
+
+      // At their reminder hour, 3 days before a test: time to start.
+      if (hour >= r.hour && hour < r.hour + WINDOW_HOURS) {
+        for (const t of tests.filter((t) => dayIndex(t.date) === 3 && !schoolSent[`${t.id}-3d`])) {
+          await send(
+            devices,
+            { title: `${t.subject} test in 3 days`, body: t.planned ? 'Your study plan is in Today.' : 'Open Prime and tap Plan to split it into small steps.' },
+            `prime-test-${t.id}`,
+          );
+          schoolSent[`${t.id}-3d`] = today;
+        }
+      }
+      if (JSON.stringify(schoolSent) !== JSON.stringify(sent.school ?? {}) && !DRY)
+        await userRef.set({ lastPush: { school: schoolSent } }, { merge: true });
+    }
+
     const recent = await userRef.collection('entries').where('at', '>=', now - 400 * DAY).get();
     const days = new Set(recent.docs.map((d) => localParts(d.get('at'), r.timezone).day));
     if (days.has(today) && !TEST) continue; // already did something today
@@ -158,22 +203,26 @@ async function run() {
         : kind === 'streak'
           ? streakMessage(streak)
           : dailyMessage(streak);
-    const payload = JSON.stringify({ ...msg, tag: `prime-${kind}`, url: '/#/today' });
     console.log(`${uid.slice(0, 6)}…: ${kind} at ${hour}:00 (${r.timezone}), ${devices.length} device(s)`);
-    if (DRY) continue;
+    await send(devices, msg, `prime-${kind}`);
+    if (!TEST && !DRY) await userRef.set({ lastPush: { [kind]: today } }, { merge: true });
+  }
+}
 
-    for (const d of devices) {
-      const { endpoint, keys } = d.data();
-      try {
-        await webpush.sendNotification({ endpoint, keys }, payload, { TTL: 60 * 60 * 3 });
-      } catch (err) {
-        if (err.statusCode === 404 || err.statusCode === 410) {
-          await d.ref.delete(); // the device unsubscribed or the app was removed
-          console.log('  removed an expired device');
-        } else console.log(`::warning::Send failed: ${err.statusCode ?? ''} ${String(err.body ?? err.message).slice(0, 200)}`);
-      }
+/** Push one message to all of someone's devices. Removes devices that are gone. */
+async function send(devices, msg, tag) {
+  if (DRY) return console.log(`  would send: ${msg.title}`);
+  const payload = JSON.stringify({ ...msg, tag, url: '/#/today' });
+  for (const d of devices) {
+    const { endpoint, keys } = d.data();
+    try {
+      await webpush.sendNotification({ endpoint, keys }, payload, { TTL: 60 * 60 * 3 });
+    } catch (err) {
+      if (err.statusCode === 404 || err.statusCode === 410) {
+        await d.ref.delete(); // the device unsubscribed or the app was removed
+        console.log('  removed an expired device');
+      } else console.log(`::warning::Send failed: ${err.statusCode ?? ''} ${String(err.body ?? err.message).slice(0, 200)}`);
     }
-    if (!TEST) await userRef.set({ lastPush: { ...sent, [kind]: today } }, { merge: true });
   }
 }
 

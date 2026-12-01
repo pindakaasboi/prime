@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Prime for Magister",
+  "version": "1.0.0",
+  "description": "Sends your Magister tests and homework to your Prime account.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "48": "icon-48.png", "128": "icon-128.png" }
+  },
+  "icons": { "48": "icon-48.png", "128": "icon-128.png" },
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": ["https://*.magister.net/*", "https://primeup.web.app/*"]
+}

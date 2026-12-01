@@ -4,6 +4,7 @@ import { applyTheme, type ThemeSetting } from '../lib/theme';
 import { Segmented } from '../components/Segmented';
 import type { Account } from '../lib/cloud';
 import { RemindersSettings } from '../components/RemindersSettings';
+import { MagisterSettings } from '../components/MagisterSettings';
 import { errorMessage, testKey } from '../lib/gemini';
 
 export function Settings() {
@@ -71,6 +72,8 @@ export function Settings() {
 
       <RemindersSettings />
 
+      <MagisterSettings />
+
       <section class="section">
         <h2>Gemini API key</h2>
         <p class="muted small">
@@ -120,7 +123,7 @@ export function Settings() {
       </section>
 
       <section class="section">
-        <p class="muted small">Prime 0.7</p>
+        <p class="muted small">Prime 0.8</p>
       </section>
     </>
   );

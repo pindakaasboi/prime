@@ -5,6 +5,7 @@ import type { Entry } from '../lib/data';
 import { InstallHint } from '../components/InstallHint';
 import { ScrollBreak } from '../components/ScrollBreak';
 import { TaskList } from '../components/TaskList';
+import { SchoolUpcoming } from '../components/SchoolUpcoming';
 import { Level } from '../components/Level';
 import { xpOf } from '../lib/xp';
 
@@ -57,6 +58,8 @@ export function Today() {
         </button>
         <p class="muted small">Get a 2-minute task instead. It counts for your streak.</p>
       </section>
+
+      <SchoolUpcoming />
 
       <TaskList />
 

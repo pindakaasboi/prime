@@ -959,3 +959,55 @@ body:has(input[type='text']:focus, textarea:focus) .composer {
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
+
+.task-due {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.task-due.late {
+  color: var(--accent);
+}
+
+/* School (Magister) */
+
+.school-list {
+  padding: 0;
+  list-style: none;
+}
+
+.school-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.school-when {
+  flex: none;
+  min-width: 3.4em;
+  font: 800 1.35rem/1 var(--display);
+  font-stretch: 70%;
+  font-variant-numeric: tabular-nums;
+}
+
+.school-when.soon {
+  color: var(--accent);
+}
+
+.school-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.school-subject {
+  font: 700 1.05rem/1.2 var(--display);
+  font-stretch: 85%;
+}
+
+.bring {
+  margin-top: 10px;
+}

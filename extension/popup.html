@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        width: 280px;
+        margin: 0;
+        padding: 16px;
+        background: #0e0e0e;
+        color: #f2efea;
+        font: 14px/1.45 -apple-system, 'Segoe UI', system-ui, sans-serif;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      p {
+        margin: 0 0 12px;
+        color: #a9a6a1;
+      }
+      button {
+        width: 100%;
+        min-height: 42px;
+        border: 0;
+        border-radius: 0;
+        background: #e8372a;
+        color: #f2efea;
+        font: 700 15px/1 inherit;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #status {
+        margin: 12px 0 0;
+        color: #f2efea;
+        white-space: pre-line;
+      }
+      #status.error {
+        color: #e8372a;
+      }
+    </style>
+  </head>
+  <body>
+    <h1><img src="icon-48.png" width="20" height="20" alt="" /> Prime</h1>
+    <p>Open Magister and log in. Then sync your tests and homework for the next 4 weeks to Prime.</p>
+    <button id="sync">Sync to Prime</button>
+    <p id="status"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

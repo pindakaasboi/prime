@@ -29,6 +29,7 @@ import {
 import { firebaseConfig } from './firebase-config';
 import { read, write } from './storage';
 import { readLog, readNotes, readTasks, setRemote, type Entry, type Note, type Task } from './data';
+import { readSchool, type SchoolItem } from './school';
 import { xpOf } from './xp';
 import { subId, type Reminders } from './push';
 
@@ -67,6 +68,7 @@ function connect(user: User) {
   const entries = collection(db, 'users', uid, 'entries');
   const tasks = collection(db, 'users', uid, 'tasks');
   const notes = collection(db, 'users', uid, 'notes');
+  const school = collection(db, 'users', uid, 'school');
   const me = doc(db, 'users', uid);
 
   // Upload what was done on this device before signing in (once per account).
@@ -75,6 +77,7 @@ function connect(user: User) {
     readLog().forEach((e) => batch.set(doc(entries, e.id), clean(e)));
     readTasks().forEach((t) => batch.set(doc(tasks, t.id), clean(t)));
     readNotes().forEach((n) => batch.set(doc(notes, n.id), clean(n)));
+    readSchool().forEach((i) => batch.set(doc(school, i.id), clean(i)));
     batch.commit().catch(() => {});
     write('syncedUid', uid);
   }
@@ -85,6 +88,8 @@ function connect(user: User) {
     deleteTask: (id: string) => void deleteDoc(doc(tasks, id)).catch(() => {}),
     putNote: (n: Note) => void setDoc(doc(notes, n.id), clean(n)).catch(() => {}),
     deleteNote: (id: string) => void deleteDoc(doc(notes, id)).catch(() => {}),
+    putSchool: (i: SchoolItem) => void setDoc(doc(school, i.id), clean(i)).catch(() => {}),
+    deleteSchool: (id: string) => void deleteDoc(doc(school, id)).catch(() => {}),
     addXp: (amount: number) => void setDoc(me, { xp: increment(amount) }, { merge: true }).catch(() => {}),
   });
 
@@ -112,6 +117,12 @@ function connect(user: User) {
       if (typeof xp === 'number') write('xp', xp);
       else if (!snap.metadata.fromCache)
         void setDoc(me, { xp: readLog().reduce((s, e) => s + xpOf(e), 0) }, { merge: true }).catch(() => {});
+    }),
+    onSnapshot(school, (snap) => {
+      write(
+        'school',
+        snap.docs.map((d) => d.data() as SchoolItem).sort((a, b) => a.date - b.date),
+      );
     }),
     onSnapshot(notes, (snap) => {
       write(
@@ -199,6 +210,7 @@ export async function signOut() {
   write('log', []);
   write('tasks', []);
   write('notes', []);
+  write('school', []);
   write('xp', null);
   write('syncedUid', null);
 }

@@ -4,6 +4,7 @@
 import { read, write } from './storage';
 import { streakOf } from './activity';
 import { XP_RULES, levelOf, streakBonus, xpOf } from './xp';
+import type { SchoolItem } from './school';
 
 export type Kind = 'focus' | 'break' | 'social' | 'task';
 export type Entry = { id: string; at: number; kind: Kind; label: string; minutes?: number; xp?: number };
@@ -14,6 +15,8 @@ export type Task = {
   createdAt: number;
   doneAt?: number;
   xpGiven?: boolean; // XP only once, even if checked and unchecked
+  due?: string; // YYYY-MM-DD, for homework and study-plan steps
+  sourceId?: string; // where it came from (Magister item or study plan)
 };
 
 export type Note = { id: string; body: string; createdAt: number; updatedAt: number };
@@ -25,10 +28,16 @@ export type Remote = {
   putNote(n: Note): void;
   deleteNote(id: string): void;
   addXp(amount: number): void;
+  putSchool(i: SchoolItem): void;
+  deleteSchool(id: string): void;
 };
 
 const MAX_LOCAL = 1000;
 let remote: Remote | null = null;
+
+export function getRemote() {
+  return remote;
+}
 
 export function setRemote(r: Remote | null) {
   remote = r;
@@ -83,8 +92,8 @@ export function addEntry(entry: Omit<Entry, 'id' | 'at' | 'xp'> & { xp: number }
   });
 }
 
-export function addTask(title: string) {
-  const t: Task = { id: newId(), title: title.trim(), done: false, createdAt: Date.now() };
+export function addTask(title: string, opts: { due?: string; sourceId?: string } = {}) {
+  const t: Task = { id: newId(), title: title.trim(), done: false, createdAt: Date.now(), ...opts };
   if (!t.title) return;
   write('tasks', [...readTasks(), t]);
   remote?.putTask(t);
@@ -98,7 +107,7 @@ export function setTaskDone(id: string, done: boolean) {
     if (done && !t.xpGiven) reward = t;
     changed = done
       ? { ...t, done, doneAt: Date.now(), xpGiven: true }
-      : { id: t.id, title: t.title, createdAt: t.createdAt, done, xpGiven: t.xpGiven };
+      : { ...t, done, doneAt: undefined };
     return changed;
   });
   write('tasks', tasks);
