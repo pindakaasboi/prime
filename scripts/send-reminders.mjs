@@ -15,6 +15,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import webpush from 'web-push';
 
 const DRY = process.argv.includes('--dry-run');
+const TEST = process.argv.includes('--test') || process.env.MODE === 'test'; // send a test push to every device now
 const SITE = 'https://primeup.web.app';
 const VAPID_PUBLIC_KEY = readFileSync(new URL('../src/lib/push.ts', import.meta.url), 'utf8').match(
   /VAPID_PUBLIC_KEY =\s*'([^']+)'/,
@@ -110,17 +111,23 @@ async function run() {
 
     const recent = await userRef.collection('entries').where('at', '>=', now - 400 * DAY).get();
     const days = new Set(recent.docs.map((d) => localParts(d.get('at'), r.timezone).day));
-    if (days.has(today)) continue; // already did something today
+    if (days.has(today) && !TEST) continue; // already did something today
 
     const streak = streakBefore(today, days, r.timezone, now);
     let kind = null;
-    if (r.streakWarning && streak > 0 && hour >= 21 && hour < 21 + WINDOW_HOURS && sent.streak !== today)
+    if (TEST) kind = 'test';
+    else if (r.streakWarning && streak > 0 && hour >= 21 && hour < 21 + WINDOW_HOURS && sent.streak !== today)
       kind = 'streak';
     else if (r.daily && hour >= r.hour && hour < r.hour + WINDOW_HOURS && sent.daily !== today && sent.streak !== today)
       kind = 'daily';
     if (!kind) continue;
 
-    const msg = kind === 'streak' ? streakMessage(streak) : dailyMessage(streak);
+    const msg =
+      kind === 'test'
+        ? { title: 'Prime test', body: 'Reminders work. You will get the real ones at the times you picked.' }
+        : kind === 'streak'
+          ? streakMessage(streak)
+          : dailyMessage(streak);
     const payload = JSON.stringify({ ...msg, tag: `prime-${kind}`, url: '/#/today' });
     console.log(`${uid.slice(0, 6)}…: ${kind} at ${hour}:00 (${r.timezone}), ${devices.length} device(s)`);
     if (DRY) continue;
@@ -136,7 +143,7 @@ async function run() {
         } else console.log(`  send failed: ${err.statusCode ?? ''} ${err.body ?? err.message}`);
       }
     }
-    await userRef.set({ lastPush: { ...sent, [kind]: today } }, { merge: true });
+    if (!TEST) await userRef.set({ lastPush: { ...sent, [kind]: today } }, { merge: true });
   }
 }
 
