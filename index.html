@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prime</title>
+    <meta name="description" content="Do the thing instead of scrolling." />
+    <meta name="theme-color" content="#0E0E0E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F2EFEA" media="(prefers-color-scheme: light)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Prime" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script>
+      // Set theme before first paint to avoid a flash.
+      (function () {
+        var t = 'system';
+        try { t = JSON.parse(localStorage.getItem('prime.theme')) || 'system'; } catch (e) {}
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <style>
+      /* Startup animation. Inline so it shows before the app's CSS and JS load. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: #0e0e0e;
+        color: #f2efea;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+      html[data-theme='light'] #splash { background: #f2efea; color: #0e0e0e; }
+      #splash svg { width: 112px; height: 112px; overflow: visible; }
+      #splash rect {
+        fill: #e8372a;
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: tick-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+      html[data-theme='light'] #splash rect { fill: #c8221a; }
+      #splash .word {
+        font: 800 30px/1 -apple-system, system-ui, sans-serif;
+        letter-spacing: -0.01em;
+        opacity: 0;
+        animation: word-in 0.35s ease 0.7s forwards;
+      }
+      #splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+      @keyframes tick-in {
+        from { opacity: 0; transform: scaleY(0.2); }
+        to { opacity: 1; transform: scaleY(1); }
+      }
+      @keyframes word-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash rect, #splash .word { animation: none; opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 100 100" id="splash-ring"></svg>
+      <div class="word">Prime</div>
+    </div>
+    <script>
+      // 24 ticks drawn clockwise; tick 3 stays missing (the 17% gap in the top-right quarter).
+      (function () {
+        var start = Date.now();
+        var ring = document.getElementById('splash-ring');
+        var svg = '';
+        for (var i = 0, n = 0; i < 24; i++) {
+          if (i === 3) continue;
+          svg +=
+            '<g transform="rotate(' + i * 15 + ' 50 50)"><rect x="47.8" y="4" width="4.4" height="16" style="animation-delay:' +
+            n++ * 26 + 'ms"/></g>';
+        }
+        ring.innerHTML = svg;
+        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.hideSplash = function () {
+          var el = document.getElementById('splash');
+          if (!el) return;
+          var wait = reduced ? 0 : Math.max(0, 1150 - (Date.now() - start));
+          setTimeout(function () {
+            el.classList.add('out');
+            setTimeout(function () { el.remove(); }, 320);
+          }, wait);
+        };
+      })();
+    </script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
