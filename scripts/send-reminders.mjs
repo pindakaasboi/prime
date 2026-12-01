@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 const DRY = process.argv.includes('--dry-run');
 const TEST = process.argv.includes('--test') || process.env.MODE === 'test'; // send a test push to every device now
@@ -30,9 +30,39 @@ function need(name) {
   return v;
 }
 
-initializeApp({ credential: cert(JSON.parse(need('FIREBASE_SERVICE_ACCOUNT'))) });
+/** Report a problem so it shows on the run's summary page (never prints secret values). */
+function fail(message) {
+  console.log(`::error::${message}`);
+  process.exit(1);
+}
+
+let serviceAccount;
+try {
+  serviceAccount = JSON.parse(need('FIREBASE_SERVICE_ACCOUNT').trim());
+} catch (err) {
+  fail(
+    err.message.startsWith('Missing')
+      ? 'Secret FIREBASE_SERVICE_ACCOUNT is empty or missing.'
+      : 'Secret FIREBASE_SERVICE_ACCOUNT is not valid JSON. Paste the whole file, from { to }.',
+  );
+}
+if (serviceAccount.project_id !== 'prime-m4b3v')
+  fail(`FIREBASE_SERVICE_ACCOUNT is for project "${serviceAccount.project_id}", expected "prime-m4b3v".`);
+
+const vapidPrivate = (process.env.VAPID_PRIVATE_KEY ?? '').trim().replace(/^"|"$/g, '');
+if (!vapidPrivate) fail('Secret VAPID_PRIVATE_KEY is empty or missing.');
+try {
+  webpush.setVapidDetails(SITE, VAPID_PUBLIC_KEY, vapidPrivate);
+} catch (err) {
+  fail(`VAPID_PRIVATE_KEY is not accepted (${err.message}). Paste only the privateKey value, without quotes.`);
+}
+
+try {
+  initializeApp({ credential: cert(serviceAccount) });
+} catch (err) {
+  fail(`FIREBASE_SERVICE_ACCOUNT is incomplete (${err.message}). Paste the whole downloaded file.`);
+}
 const db = getFirestore();
-webpush.setVapidDetails(SITE, VAPID_PUBLIC_KEY, need('VAPID_PRIVATE_KEY'));
 
 /** Local date (YYYY-MM-DD) and hour for a moment in a timezone. */
 function localParts(ms, timeZone) {
@@ -100,7 +130,7 @@ async function run() {
     if (!byUser.has(uid)) byUser.set(uid, []);
     byUser.get(uid).push(d);
   }
-  console.log(`${byUser.size} account(s) with reminders on`);
+  console.log(`::notice::${byUser.size} account(s) with reminders on`);
 
   for (const [uid, devices] of byUser) {
     const userRef = db.doc(`users/${uid}`);
@@ -140,14 +170,16 @@ async function run() {
         if (err.statusCode === 404 || err.statusCode === 410) {
           await d.ref.delete(); // the device unsubscribed or the app was removed
           console.log('  removed an expired device');
-        } else console.log(`  send failed: ${err.statusCode ?? ''} ${err.body ?? err.message}`);
+        } else console.log(`::warning::Send failed: ${err.statusCode ?? ''} ${String(err.body ?? err.message).slice(0, 200)}`);
       }
     }
     if (!TEST) await userRef.set({ lastPush: { ...sent, [kind]: today } }, { merge: true });
   }
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+run()
+  .then(() => console.log(`::notice::Done. Mode: ${TEST ? 'test' : 'normal'}.`))
+  .catch((err) => {
+    console.error(err);
+    fail(`${err.code ?? ''} ${err.message ?? err}`.trim().split('\n')[0].slice(0, 300));
+  });
