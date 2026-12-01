@@ -11,6 +11,7 @@ export function Focus() {
   const [stored, setS] = useStored<Session>('focus', IDLE);
   const s = { ...IDLE, ...stored };
   const [tasks] = useStored<Task[]>('tasks', []);
+  const openTasks = tasks.filter((t) => !t.done);
   const [now, setNow] = useState(Date.now());
   const [finished, setFinished] = useState<Session | null>(null);
   const [splitting, setSplitting] = useState(false);
@@ -100,6 +101,19 @@ export function Focus() {
             onInput={(e) => setS({ ...s, task: (e.target as HTMLInputElement).value, taskId: null, steps: [] })}
           />
         </label>
+        {!active && !s.task.trim() && openTasks.length > 0 && (
+          <div class="picks" aria-label="Pick one of your tasks">
+            {openTasks.slice(0, 6).map((t) => (
+              <button
+                type="button"
+                class="chip"
+                onClick={() => setS({ ...s, task: t.title, taskId: t.id, steps: [] })}
+              >
+                {t.title}
+              </button>
+            ))}
+          </div>
+        )}
         {!active && (
           <Segmented
             label="Session length"

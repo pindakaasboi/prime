@@ -9,7 +9,7 @@ export function Level() {
   const pct = Math.round((into / need) * 100);
 
   return (
-    <section class="section level">
+    <div class="level">
       <div class="level-row">
         <p class="level-num">Level {level}</p>
         <p class="muted small">
@@ -26,6 +26,6 @@ export function Level() {
       >
         <div class="bar-fill" style={{ width: `${pct}%` }} />
       </div>
-    </section>
+    </div>
   );
 }

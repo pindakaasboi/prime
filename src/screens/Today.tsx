@@ -43,18 +43,13 @@ export function Today() {
         <p class="streak-label">
           day streak
           <span class="muted"> · best {streak.best}</span>
+          {streak.current > 0 && !savingYesterday && (
+            <span class="muted"> · {streak.freezeLeft ? '1 freeze left' : 'freeze used'}</span>
+          )}
         </p>
         <p class="muted">{note}</p>
-        {!savingYesterday && streak.current > 0 && (
-        <p class="muted small">
-          {streak.freezeLeft
-            ? 'Freeze available this week: one missed day won’t break your streak.'
-            : 'Freeze used this week.'}
-        </p>
-        )}
+        <Level />
       </section>
-
-      <Level />
 
       <section class="section">
         <button type="button" class="btn big" onClick={() => setBreakOpen(true)}>
@@ -75,11 +70,12 @@ export function Today() {
               <li key={e.id ?? e.at}>
                 <span class="list-time">{time(e.at)}</span>
                 <span>
-                  <span class="muted small">{KIND_LABEL[e.kind]}</span>
+                  <span class="muted small">
+                    {KIND_LABEL[e.kind]}
+                    {e.minutes ? ` · ${e.minutes} min` : ''} · +{xpOf(e)} XP
+                  </span>
                   <br />
                   {e.label}
-                  {e.minutes ? ` · ${e.minutes} min` : ''}
-                  <span class="muted small"> · +{xpOf(e)} XP</span>
                 </span>
               </li>
             ))}

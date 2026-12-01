@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Mark } from './components/Mark';
 import { Toast } from './components/Toast';
+import { Welcome } from './components/Welcome';
 import { TabBar, TABS, type Tab } from './components/TabBar';
 import { Today } from './screens/Today';
 import { Focus } from './screens/Focus';
@@ -49,6 +50,7 @@ export function App() {
         {tab === 'social' && <Social key={id ?? 'overview'} id={id} />}
         {tab === 'settings' && <Settings />}
       </main>
+      <Welcome />
       <Toast />
       <TabBar tab={tab} />
     </div>

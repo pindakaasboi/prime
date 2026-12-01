@@ -908,3 +908,54 @@ a {
   -webkit-appearance: none;
   appearance: none;
 }
+
+.streak .level {
+  padding-top: 8px;
+}
+
+.level .bar {
+  margin-top: 8px;
+}
+
+/* iPhone: while typing, hide the tab bar so it can't sit on top of the keyboard and the field */
+body:has(input[type='text']:focus, textarea:focus) .tabbar {
+  display: none;
+}
+
+body:has(input[type='text']:focus, textarea:focus) .composer {
+  bottom: 0;
+}
+
+/* Focus: quick pick from open tasks */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Welcome */
+
+.welcome .overlay-body {
+  justify-content: center;
+  gap: 14px;
+}
+
+.welcome-mark {
+  display: flex;
+  color: var(--accent);
+}
+
+.welcome h1 {
+  font-size: 3.2rem;
+}
+
+.welcome-points {
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-points li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}

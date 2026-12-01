@@ -42,21 +42,34 @@ export function Settings() {
       </section>
 
       <section class="section">
-        <h2>Theme</h2>
-        <Segmented
-          label="Theme"
-          value={theme}
-          options={[
-            { value: 'system', label: 'System' },
-            { value: 'dark', label: 'Dark' },
-            { value: 'light', label: 'Light' },
-          ]}
-          onChange={(t) => {
-            setTheme(t);
-            applyTheme(t);
-          }}
-        />
+        <h2>Account</h2>
+        {account ? (
+          <>
+            <p>
+              Signed in as <strong>{account.name || account.email}</strong>
+              {account.name && <span class="muted small"> · {account.email}</span>}
+            </p>
+            <p class="muted small">Your streak and tasks sync between your phone and computer.</p>
+            <button type="button" class="link" onClick={() => import('../lib/cloud').then((c) => c.signOut())}>
+              Sign out
+            </button>
+          </>
+        ) : (
+          <>
+            <p class="muted">Sign in with Google to sync your streak and tasks between your phone and computer.</p>
+            <button
+              type="button"
+              class="btn ghost"
+              onClick={() => import('../lib/cloud').then((c) => c.signIn())}
+            >
+              Sign in with Google
+            </button>
+          </>
+        )}
+        {authError && <p class="error small">{authError}</p>}
       </section>
+
+      <RemindersSettings />
 
       <section class="section">
         <h2>Gemini API key</h2>
@@ -90,37 +103,24 @@ export function Settings() {
       </section>
 
       <section class="section">
-        <h2>Account</h2>
-        {account ? (
-          <>
-            <p>
-              Signed in as <strong>{account.name || account.email}</strong>
-              {account.name && <span class="muted small"> · {account.email}</span>}
-            </p>
-            <p class="muted small">Your streak and tasks sync between your phone and computer.</p>
-            <button type="button" class="link" onClick={() => import('../lib/cloud').then((c) => c.signOut())}>
-              Sign out
-            </button>
-          </>
-        ) : (
-          <>
-            <p class="muted">Sign in with Google to sync your streak and tasks between your phone and computer.</p>
-            <button
-              type="button"
-              class="btn ghost"
-              onClick={() => import('../lib/cloud').then((c) => c.signIn())}
-            >
-              Sign in with Google
-            </button>
-          </>
-        )}
-        {authError && <p class="error small">{authError}</p>}
+        <h2>Theme</h2>
+        <Segmented
+          label="Theme"
+          value={theme}
+          options={[
+            { value: 'system', label: 'System' },
+            { value: 'dark', label: 'Dark' },
+            { value: 'light', label: 'Light' },
+          ]}
+          onChange={(t) => {
+            setTheme(t);
+            applyTheme(t);
+          }}
+        />
       </section>
 
-      <RemindersSettings />
-
       <section class="section">
-        <p class="muted small">Prime 0.6</p>
+        <p class="muted small">Prime 0.7</p>
       </section>
     </>
   );
