@@ -123,7 +123,7 @@ export function Settings() {
       </section>
 
       <section class="section">
-        <p class="muted small">Prime 0.8</p>
+        <p class="muted small">Prime 0.9</p>
       </section>
     </>
   );

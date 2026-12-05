@@ -14,6 +14,7 @@ const KIND_LABEL: Record<Entry['kind'], string> = {
   break: 'Instead of scrolling',
   social: 'Social',
   task: 'Task done',
+  log: 'Logged',
 };
 
 function time(at: number) {
@@ -49,7 +50,7 @@ export function Today() {
           )}
         </p>
         <p class="muted">{note}</p>
-        <Level />
+        <Level link />
       </section>
 
       <section class="section">

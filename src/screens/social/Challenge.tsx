@@ -28,7 +28,12 @@ export function ChallengeCard() {
   function done() {
     if (!challenge) return;
     write<C>('challenge', { ...challenge, done: true });
-    addEntry({ kind: 'social', label: challenge.text, xp: challenge.easier ? XP_RULES.challengeEasier : XP_RULES.challenge });
+    addEntry({
+      kind: 'social',
+      label: challenge.text,
+      xp: challenge.easier ? XP_RULES.challengeEasier : XP_RULES.challenge,
+      skill: 'social',
+    });
   }
 
   return (

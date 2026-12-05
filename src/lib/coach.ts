@@ -4,6 +4,7 @@ import { noteTitle, readLog, readNotes, readTasks } from './data';
 import { dayKey, entriesOn } from './activity';
 import { read, write } from './storage';
 import { pickTask } from './tasks';
+import { guessSkill, type Skill } from './skills';
 
 const BREAK_THEMES = [
   'the tiniest first move on one of their open tasks (name the task)',
@@ -16,7 +17,7 @@ const BREAK_THEMES = [
   'tomorrow: prepare one thing so tomorrow is easier',
 ];
 
-export type QuickTask ={ task: string; why: string; ai: boolean; error?: string };
+export type QuickTask = { task: string; why: string; ai: boolean; error?: string; skill: Skill };
 
 function context() {
   const now = new Date();
@@ -40,7 +41,10 @@ function context() {
 
 /** A 2-minute task instead of scrolling. Falls back to the offline list when AI is unavailable. */
 export async function quickTask(previous?: string): Promise<QuickTask> {
-  const offline = (error?: string): QuickTask => ({ task: pickTask(previous), why: '', ai: false, error });
+  const offline = (error?: string): QuickTask => {
+    const task = pickTask(previous);
+    return { task, why: '', ai: false, error, skill: guessSkill(task) };
+  };
   if (!hasKey()) return offline();
 
   // Half the time: one from the hand-made list. Keeps it varied and fast.
@@ -49,7 +53,7 @@ export async function quickTask(previous?: string): Promise<QuickTask> {
   const recent = read<string[]>('recentBreaks', []);
   const theme = BREAK_THEMES[Math.floor(Math.random() * BREAK_THEMES.length)];
   try {
-    const res = await askJSON<{ task: string; why: string }>(
+    const res = await askJSON<{ task: string; why: string; skill: Skill }>(
       `They just pressed "I'm about to scroll". Give them ONE thing to do instead, right now, that takes about 2 minutes.
 Theme for this one: ${theme}.
 Rules:
@@ -58,13 +62,18 @@ Rules:
 - Late evening (after 22:00): prefer winding down, prepping for tomorrow, or getting off the phone.
 - Max 25 words. Talk to them as "you".
 - "why": one short sentence on why this beats scrolling right now. Max 14 words.
+- "skill": which life area this grows: fitness, school, focus, mind, relationships or social.
 - Do not repeat these recent suggestions: ${recent.join(' | ') || 'none'}.
 
 ${context()}`,
       {
         type: 'object',
-        properties: { task: { type: 'string' }, why: { type: 'string' } },
-        required: ['task', 'why'],
+        properties: {
+          task: { type: 'string' },
+          why: { type: 'string' },
+          skill: { type: 'string', enum: ['fitness', 'school', 'focus', 'mind', 'relationships', 'social'] },
+        },
+        required: ['task', 'why', 'skill'],
       },
     );
     write('recentBreaks', [res.task, ...recent].slice(0, 6));

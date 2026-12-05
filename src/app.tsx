@@ -8,12 +8,13 @@ import { Focus } from './screens/Focus';
 import { Notes } from './screens/Notes';
 import { Social } from './screens/Social';
 import { Settings } from './screens/Settings';
+import { Me } from './screens/Me';
 
-type Route = { tab: Tab; id: string | null };
+type Route = { tab: Tab | 'me'; id: string | null };
 
 function routeFromHash(): Route {
   const [t, id] = location.hash.replace(/^#\/?/, '').split('/');
-  const tab = TABS.some((x) => x.id === t) ? (t as Tab) : 'today';
+  const tab = t === 'me' ? 'me' : TABS.some((x) => x.id === t) ? (t as Tab) : 'today';
   return { tab, id: id || null };
 }
 
@@ -49,10 +50,11 @@ export function App() {
         {tab === 'notes' && <Notes key={id ?? 'list'} id={id} />}
         {tab === 'social' && <Social key={id ?? 'overview'} id={id} />}
         {tab === 'settings' && <Settings />}
+        {tab === 'me' && <Me />}
       </main>
       <Welcome />
       <Toast />
-      <TabBar tab={tab} />
+      <TabBar tab={tab === 'me' ? 'today' : tab} />
     </div>
   );
 }

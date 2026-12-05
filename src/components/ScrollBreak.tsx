@@ -32,7 +32,7 @@ export function ScrollBreak({ onClose }: { onClose: () => void }) {
 
   function finish() {
     if (!task) return;
-    addEntry({ kind: 'break', label: task.task, xp: XP_RULES.break });
+    addEntry({ kind: 'break', label: task.task, xp: XP_RULES.break, skill: task.skill });
     setDone(true);
   }
 

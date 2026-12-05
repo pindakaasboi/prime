@@ -1011,3 +1011,70 @@ body:has(input[type='text']:focus, textarea:focus) .composer {
 .bring {
   margin-top: 10px;
 }
+
+/* Skills hexagon */
+
+.level-link {
+  margin-left: 12px;
+  color: var(--fg);
+  font: 700 0.95rem/1 var(--display);
+  font-stretch: 85%;
+  text-underline-offset: 3px;
+}
+
+.hex-wrap {
+  text-align: center;
+}
+
+.hexagon {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.hex-ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hex-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hex-shape {
+  fill: var(--accent);
+  fill-opacity: 0.18;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hex-dot {
+  fill: var(--accent);
+}
+
+.hex-label {
+  fill: var(--muted);
+  font: 600 12px var(--text);
+}
+
+.hex-score {
+  fill: var(--fg);
+  font: 800 18px var(--display);
+  font-stretch: 70%;
+}
+
+.log-group + .log-group {
+  margin-top: 14px;
+}
+
+.log-skill {
+  margin-bottom: 6px;
+  font: 700 0.95rem/1 var(--display);
+  font-stretch: 85%;
+}

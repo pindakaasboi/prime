@@ -108,7 +108,12 @@ function Conversation({ state, setState }: { state: PracticeState; setState: (s:
     setError('');
     try {
       const feedback = await practiceFeedback(state);
-      addEntry({ kind: 'social', label: `Practice: ${scenario.title}`, xp: XP_RULES.practiceBase + Math.max(1, Math.min(10, feedback.score)) });
+      addEntry({
+        kind: 'social',
+        label: `Practice: ${scenario.title}`,
+        xp: XP_RULES.practiceBase + Math.max(1, Math.min(10, feedback.score)),
+        skill: ['text', 'hangout', 'family'].includes(state.scenarioId) ? 'relationships' : 'social',
+      });
       setState({ ...state, feedback });
     } catch (err) {
       setError(errorMessage(err));

@@ -5,9 +5,18 @@ import { read, write } from './storage';
 import { streakOf } from './activity';
 import { XP_RULES, levelOf, streakBonus, xpOf } from './xp';
 import type { SchoolItem } from './school';
+import type { Skill } from './skills';
 
-export type Kind = 'focus' | 'break' | 'social' | 'task';
-export type Entry = { id: string; at: number; kind: Kind; label: string; minutes?: number; xp?: number };
+export type Kind = 'focus' | 'break' | 'social' | 'task' | 'log';
+export type Entry = {
+  id: string;
+  at: number;
+  kind: Kind;
+  label: string;
+  minutes?: number;
+  xp?: number;
+  skill?: Skill; // which side of the hexagon it grows
+};
 export type Task = {
   id: string;
   title: string;
@@ -112,7 +121,8 @@ export function setTaskDone(id: string, done: boolean) {
   });
   write('tasks', tasks);
   if (changed) remote?.putTask(changed);
-  if (reward) addEntry({ kind: 'task', label: reward.title, xp: XP_RULES.task });
+  if (reward)
+    addEntry({ kind: 'task', label: reward.title, xp: XP_RULES.task, skill: reward.sourceId ? 'school' : 'focus' });
 }
 
 export function readNotes(): Note[] {

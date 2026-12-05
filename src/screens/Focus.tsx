@@ -48,7 +48,14 @@ export function Focus() {
 
   useEffect(() => {
     if (running && leftMs === 0) {
-      addEntry({ kind: 'focus', label: s.task || 'Focus session', minutes: s.minutes, xp: s.minutes * XP_RULES.focusPerMinute });
+      const fromSchool = !!tasks.find((t) => t.id === s.taskId)?.sourceId;
+      addEntry({
+        kind: 'focus',
+        label: s.task || 'Focus session',
+        minutes: s.minutes,
+        xp: s.minutes * XP_RULES.focusPerMinute,
+        skill: fromSchool ? 'school' : 'focus',
+      });
       setFinished(s);
       setS({ ...IDLE, minutes: s.minutes });
     }
