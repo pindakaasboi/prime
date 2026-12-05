@@ -52,6 +52,11 @@ export function Me() {
         {SKILLS.map((s) => (
           <div key={s.id} class="log-group">
             <p class="log-skill">{s.label}</p>
+            {s.id === 'fitness' && (
+              <a href="#/pushups" class="btn ghost cam-btn">
+                Count push-ups with the camera
+              </a>
+            )}
             <div class="chips">
               {QUICK_LOGS.filter((q) => q.skill === s.id).map((q) => (
                 <button type="button" class="chip" onClick={() => logIt(q.skill, q.label, q.xp)}>

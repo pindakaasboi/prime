@@ -1,5 +1,5 @@
 // Prime service worker: app shell offline, cache for hashed assets, push reminders.
-const CACHE = 'prime-v10';
+const CACHE = 'prime-v11';
 
 // Reminders sent by scripts/send-reminders.mjs (GitHub Actions).
 self.addEventListener('push', (e) => {

@@ -1078,3 +1078,50 @@ body:has(input[type='text']:focus, textarea:focus) .composer {
   font: 700 0.95rem/1 var(--display);
   font-stretch: 85%;
 }
+
+/* Push-up counter */
+
+.cam-btn {
+  margin-bottom: 8px;
+}
+
+.pushups-live {
+  padding-top: calc(env(safe-area-inset-top) + 12px);
+}
+
+.cam {
+  position: relative;
+  width: 100%;
+  background: #000;
+  aspect-ratio: 4 / 3;
+  max-height: 55vh;
+}
+
+.cam video,
+.cam canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1); /* mirror, like a selfie */
+}
+
+.cam-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper);
+}
+
+.pushups-count {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
